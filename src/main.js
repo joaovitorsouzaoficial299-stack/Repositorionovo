@@ -224,7 +224,9 @@ function submitModal(){
   clients=clients.map(c=>c.id===id?{...c,name:data.get("name"),contact:data.get("contact"),email:data.get("email"),city:data.get("city"),status:data.get("status")}:c);
   toast("Cliente atualizado.");
  }else if(modal.title==="Nova programação"){
-  toast("Programação registrada nesta demonstração.");
+  const days=data.getAll("days").map(Number);
+  schedules.push({id:"schedule-"+crypto.randomUUID().slice(0,8),screenId:data.get("screenId"),playlistId:data.get("playlistId"),start:data.get("start")||"08:00",end:data.get("end")||"22:00",days:days.length?days:[0,1,2,3,4,5,6],enabled:true});
+  toast("Programação salva na demonstração local.");
  }
  persist();document.querySelector("#modal-root").innerHTML="";render();
 }
