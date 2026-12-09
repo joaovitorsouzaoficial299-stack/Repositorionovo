@@ -32,35 +32,33 @@ async function play() {
   const screen = screens.find(item => item.id === screenId) || screens[0];
   const playlist = playlists.find(item => item.id === screen?.playlistId);
   const selected = (playlist?.items || []).map(id => media.find(item => item.id === id)).filter(Boolean);
-  const item = selected[0] || media[0];
+  const queue = selected.length ? selected : media.slice(0, 1);
 
-  if (!item) return;
-  const asset = await getAsset(item.id).catch(() => null);
-  if (!asset?.blob) return;
-
+  if (!queue.length) return;
   root.innerHTML = '<video id="ad-video" autoplay muted playsinline></video><div class="player-status"><span></span> PLAYER ATIVO</div>';
   const video = document.querySelector("#ad-video");
-  const queue = selected.length ? selected : [item];
   let currentIndex = 0;
-  const playIndex = async (index) => {
-    const next = await getAsset(queue[index].id).catch(() => null);
-    if (!next?.blob) return;
+
+  async function playIndex(index) {
+    const asset = await getAsset(queue[index].id).catch(() => null);
+    if (!asset?.blob) return;
     if (video.src.startsWith("blob:")) URL.revokeObjectURL(video.src);
-    video.src = URL.createObjectURL(next.blob);
-    video.play().catch(() => {});
-  };
-  video.src = URL.createObjectURL(asset.blob);
-  video.loop = queue.length === 1;
-  video.addEventListener("ended", async () => {
-    currentIndex = (currentIndex + 1) % queue.length;
-    await playIndex(currentIndex);
-  });
-  video.play().catch(() => {});
-    }
-  });
-  video.play().catch(() => {
-    root.insertAdjacentHTML("beforeend", '<div class="tap-to-play">Toque na tela para iniciar</div>');
-    root.addEventListener("click", () => video.play().catch(() => {}), { once: true });
-  });
+    video.src = URL.createObjectURL(asset.blob);
+    await video.play().catch(() => {
+      root.insertAdjacentHTML("beforeend", '<div class="tap-to-play">Toque na tela para iniciar</div>');
+      root.addEventListener("click", () => video.play().catch(() => {}), { once: true });
+    });
+  }
+
+  await playIndex(currentIndex);
+  if (queue.length > 1) {
+    video.addEventListener("ended", async () => {
+      currentIndex = (currentIndex + 1) % queue.length;
+      await playIndex(currentIndex);
+    });
+  } else {
+    video.loop = true;
+  }
 }
+
 play().catch(() => {});
