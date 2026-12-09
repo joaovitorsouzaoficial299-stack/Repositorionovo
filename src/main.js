@@ -28,13 +28,13 @@ const seedPlaylists = [
   {id:"playlist-03",name:"Clínica — Boas-vindas",items:["media-04"],screens:1,updated:"Ontem, 17:45"}
 ];
 
-function load(key, fallback) {
+const seedSchedules = [\n  {id:"schedule-01",screenId:"screen-01",playlistId:"playlist-01",start:"08:00",end:"22:00",days:[0,1,2,3,4,5,6],enabled:true},\n  {id:"schedule-02",screenId:"screen-03",playlistId:"playlist-02",start:"09:00",end:"18:00",days:[1,2,3,4,5,6],enabled:true},\n  {id:"schedule-03",screenId:"screen-05",playlistId:"playlist-03",start:"08:00",end:"20:00",days:[1,2,3,4,5],enabled:true}\n];\nfunction load(key, fallback) {
   try { return JSON.parse(localStorage.getItem(key)) ?? fallback; } catch { return fallback; }
 }
 let clients = load("indoor-clients", seedClients);
 let screens = load("indoor-screens", seedScreens);
 let media = load("indoor-media", seedMedia);
-let playlists = load("indoor-playlists", seedPlaylists);
+let playlists = load("indoor-playlists", seedPlaylists);\nlet schedules = load("indoor-schedules", seedSchedules);
 let currentPage = "overview";
 let selectedClient = null;
 let modal = null;
@@ -44,7 +44,7 @@ function persist() {
   localStorage.setItem("indoor-clients", JSON.stringify(clients));
   localStorage.setItem("indoor-screens", JSON.stringify(screens));
   localStorage.setItem("indoor-media", JSON.stringify(media));
-  localStorage.setItem("indoor-playlists", JSON.stringify(playlists));
+  localStorage.setItem("indoor-playlists", JSON.stringify(playlists));\n  localStorage.setItem("indoor-schedules", JSON.stringify(schedules));
 }
 function icon(name, size=18) { return `<i data-lucide="${name}" width="${size}" height="${size}"></i>`; }
 function clientName(id) { return clients.find(c=>c.id===id)?.name || "Cliente não identificado"; }
@@ -129,7 +129,7 @@ function renderReports() {
 function showModal(title,body,submitLabel="Salvar") {
  modal={title,body,submitLabel};
  document.querySelector("#modal-root").innerHTML=`<div class="modal-backdrop" data-action="close-modal"><section class="modal" role="dialog" aria-modal="true"><header><div><span class="eyebrow">CENTRAL DE CONTROLE</span><h2>${title}</h2></div><button class="icon-button" data-action="close-modal">${icon("x",18)}</button></header><div class="modal-body">${body}</div><footer><button class="btn btn-secondary" data-action="close-modal">Cancelar</button><button class="btn btn-primary" data-action="modal-submit">${submitLabel}</button></footer></section></div>`;
- document.querySelector(".modal").addEventListener("click",e=>e.stopPropagation()); refreshIcons();
+ document.querySelector(".modal").addEventListener("click",e=>e.stopPropagation()); document.querySelectorAll("#modal-root [data-action]").forEach(el=>el.addEventListener("click",()=>handleAction(el.dataset.action,el.dataset.id))); refreshIcons();
 }
 function field(label,name,placeholder="",type="text",value="") {return `<label class="form-field"><span>${label}</span><input name="${name}" type="${type}" placeholder="${placeholder}" value="${value}" /></label>`;}
 function selectField(label,name,options) {return `<label class="form-field"><span>${label}</span><select name="${name}">${options.map(o=>`<option value="${o[0]}">${o[1]}</option>`).join("")}</select></label>`;}
@@ -185,7 +185,7 @@ function handleAction(action,id){
  if(action==="modal-submit")return submitModal();
  if(action==="close-modal"){document.querySelector("#modal-root").innerHTML="";return;}
  if(action==="media-delete"){media=media.filter(m=>m.id!==id);persist();render();toast("Arquivo removido da biblioteca.");return;}
- if(action==="playlist-delete"){playlists=playlists.filter(p=>p.id!==id);persist();render();toast("Playlist removida.");return;}
+ if(action==="playlist-delete"){playlists=playlists.filter(p=>p.id!==id);persist();render();toast("Playlist removida.");return;}\n if(action==="schedule-delete"){schedules=schedules.filter(s=>s.id!==id);persist();render();toast("Programação removida.");return;}
  if(action==="toggle-status"){screens=screens.map(s=>s.id===id?{...s,status:s.status==="online"?"offline":"online",lastSeen:"Agora"}:s);persist();screenDetail(id);toast("Status de demonstração atualizado.");return;}
  if(action==="export"){toast("Relatório demonstrativo preparado.");return;}
  if(action==="notifications"||action==="help"||action==="settings"){toast("Esta área será implementada na próxima etapa.","info");return;}
