@@ -38,18 +38,24 @@ async function play() {
   const asset = await getAsset(item.id).catch(() => null);
   if (!asset?.blob) return;
 
-  const url = URL.createObjectURL(asset.blob);
   root.innerHTML = '<video id="ad-video" autoplay muted playsinline></video><div class="player-status"><span></span> PLAYER ATIVO</div>';
   const video = document.querySelector("#ad-video");
-  video.src = url;
-  video.loop = selected.length <= 1;
+  const queue = selected.length ? selected : [item];
+  let currentIndex = 0;
+  const playIndex = async (index) => {
+    const next = await getAsset(queue[index].id).catch(() => null);
+    if (!next?.blob) return;
+    if (video.src.startsWith("blob:")) URL.revokeObjectURL(video.src);
+    video.src = URL.createObjectURL(next.blob);
+    video.play().catch(() => {});
+  };
+  video.src = URL.createObjectURL(asset.blob);
+  video.loop = queue.length === 1;
   video.addEventListener("ended", async () => {
-    const nextIndex = (selected.findIndex(entry => entry.id === item.id) + 1) % selected.length;
-    const next = await getAsset(selected[nextIndex].id).catch(() => null);
-    if (next?.blob) {
-      URL.revokeObjectURL(video.src);
-      video.src = URL.createObjectURL(next.blob);
-      video.play().catch(() => {});
+    currentIndex = (currentIndex + 1) % queue.length;
+    await playIndex(currentIndex);
+  });
+  video.play().catch(() => {});
     }
   });
   video.play().catch(() => {
