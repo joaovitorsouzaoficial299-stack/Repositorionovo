@@ -22,6 +22,7 @@ let media = load("indoor-media", seedMedia);
 let playlists = load("indoor-playlists", seedPlaylists);
 let schedules = load("indoor-schedules", seedSchedules);
 let currentPage = "overview";\nlet screenTab = "terminals";
+let moreExpanded = false;
 let selectedClient = null;
 let modal = null;
 let toastTimer;
@@ -39,7 +40,7 @@ function clientName(id) { return clients.find(c=>c.id===id)?.name || "Cliente n�
 function statusTag(status) { return status==="online" ? '<span class="status online"><i></i> Online</span>' : status==="offline" ? '<span class="status offline"><i></i> Offline</span>' : status==="attention" ? '<span class="status paused"><i></i> Com erro</span>' : '<span class="status paused"><i></i> Pausado</span>'; }
 function screenStatusTag(screen) { return !screen.lastSeenAt && screen.lastSeen==="Nunca conectado" ? '<span class="status offline"><i></i> Sem comunicação</span>' : statusTag(screen.status); }
 function pageTitle() {
- const titles={overview:["Visão geral","Acompanhe sua operação de mídia indoor em um só lugar."],clients:["Clientes","Gerencie os estabelecimentos conectados à sua rede."],screens:["Telas","Monitore e configure cada dispositivo da sua operação."],media:["Biblioteca de mídia","Organize vídeos e imagens para suas campanhas."],playlists:["Playlists","Monte sequências de anúncios para cada grupo de telas."],schedule:["Programação","Defina quando cada playlist deve ser exibida."],reports:["Relatórios","Acompanhe a disponibilidade e a atividade das telas."]};
+ const titles={overview:["Visão geral","Acompanhe sua operação de mídia indoor em um só lugar."],clients:["Clientes","Gerencie os estabelecimentos conectados à sua rede."],screens:["Telas","Monitore e configure cada dispositivo da sua operação."],media:["Biblioteca de mídia","Organize vídeos e imagens para suas campanhas."],playlists:["Playlists","Monte sequências de anúncios para cada grupo de telas."],schedule:["Programação","Defina quando cada playlist deve ser exibida."],reports:["Relatórios","Acompanhe a disponibilidade e a atividade das telas."],channels:["Canais","Organize fontes e conteúdos que alimentam suas telas."],layouts:["Layouts","Monte a composição visual exibida nas TVs."],templates:["Templates","Comece com modelos prontos de comunicação."],feeds:["Feeds RSS","Exiba informações atualizadas de fontes RSS."],studio:["Studio","Crie e edite conteúdos para sua operação."],files:["Arquivos","Consulte e organize seus arquivos enviados."],locations:["Locais","Organize suas telas por endereço e unidade."],reportMedia:["Relatórios por mídia","Veja o desempenho e a distribuição de cada mídia."],reportScreens:["Relatórios por terminal","Acompanhe a atividade individual de cada terminal."],murals:["Murais","Gerencie murais e comunicados da operação."]};
  return titles[currentPage]||titles.overview;
 }
 function navItem(id,label,ico) { return `<button class="nav-item ${currentPage===id?"active":""}" data-page="${id}">${icon(ico)}<span>${label}</span>${id==="screens"?'<span class="nav-count">'+screens.length+'</span>':""}</button>`; }
@@ -52,7 +53,7 @@ function shell() {
    <div class="brand"><div class="brand-symbol">in<span>•</span></div><div><strong>indoor</strong><small>MEDIA CONTROL</small></div><button class="mobile-close" data-action="close-menu">${icon("x")}</button></div>
    <div class="workspace"><div class="workspace-avatar">IN</div><div><strong>Minha operação</strong><small>Plano demonstração</small></div>${icon("chevron-down",15)}</div>
    <div class="nav-label">MENU PRINCIPAL</div>
-   <nav>${navItem("overview","Visão geral","layout-dashboard")}${navItem("clients","Clientes","users")}${navItem("screens","Telas","monitor")}${navItem("media","Biblioteca de mídia","images")}${navItem("playlists","Playlists","list-video")}${navItem("schedule","Programação","calendar-days")}${navItem("reports","Relatórios","chart-no-axes-combined")}</nav>
+   <nav>${navItem("overview","Visão geral","layout-dashboard")}${navItem("clients","Clientes","users")}${navItem("screens","Telas","monitor")}${navItem("media","Biblioteca de mídia","images")}${navItem("playlists","Playlists","list-video")}${navItem("schedule","Programação","calendar-days")}${navItem("reports","Relatórios","chart-no-axes-combined")}<button class="nav-item more-toggle ${moreExpanded?"active":""}" data-action="toggle-more">${icon("grid-2x2")}<span>Mais</span>${icon(moreExpanded?"chevron-down":"chevron-right",14)}</button>${moreExpanded?`<div class="more-menu"><div class="more-heading">CONTEÚDO</div>${navItem("channels","Canais","radio")}${navItem("layouts","Layouts","layout-template")}${navItem("templates","Templates","file-image")}${navItem("feeds","Feeds RSS","rss")}${navItem("studio","Studio","sparkles")}${navItem("files","Arquivos","folder")}<div class="more-heading">TELAS</div>${navItem("locations","Locais","map-pin")}<div class="more-heading">RELATÓRIOS</div>${navItem("reportMedia","Por mídia","images")}${navItem("reportScreens","Por terminal","monitor")}<div class="more-heading">COMPLEMENTOS</div>${navItem("murals","Murais","megaphone")}</div>`:""}</nav>
    <div class="sidebar-bottom"><div class="help-card"><div class="help-icon">${icon("circle-help",17)}</div><strong>Precisa de ajuda?</strong><p>Veja como configurar sua primeira tela.</p><button data-action="help">Central de ajuda ${icon("arrow-up-right",13)}</button></div><button class="nav-item" data-action="settings">${icon("settings")}<span>Configurações</span></button><div class="profile"><div class="profile-avatar">JV</div><div><strong>Administrador</strong><small>Administrador geral</small></div>${icon("more-horizontal",17)}</div></div>
   </aside>
   <main class="main-area">
@@ -74,7 +75,13 @@ function renderPage() {
  if(currentPage==="playlists") return renderPlaylists();
  if(currentPage==="schedule") return renderSchedule();
  if(currentPage==="reports") return renderReports();
+ if(["channels","layouts","templates","feeds","studio","files","locations","reportMedia","reportScreens","murals"].includes(currentPage)) return renderExtraModule();
  return renderOverview();
+}
+function renderExtraModule(){
+ const info={channels:["Canais","Centralize fontes de conteúdo para suas campanhas.","radio"],layouts:["Layouts","Defina zonas, proporções e organização visual das telas.","layout-template"],templates:["Templates","Salve modelos reutilizáveis para acelerar a criação de campanhas.","file-image"],feeds:["Feeds RSS","Conecte fontes RSS para exibir notícias e informações atualizadas.","rss"],studio:["Studio","Espaço de criação de peças e composições para suas telas.","sparkles"],files:["Arquivos","Biblioteca geral dos arquivos usados em conteúdos e campanhas.","folder"],locations:["Locais","Agrupe terminais por unidade, endereço ou setor.","map-pin"],reportMedia:["Relatórios por mídia","Acompanhe em quais playlists e telas cada mídia está sendo usada.","images"],reportScreens:["Relatórios por terminal","Consulte status, última comunicação e atividade por dispositivo.","monitor"],murals:["Murais","Área para organizar comunicados e conteúdos institucionais.","megaphone"]};
+ const [name,desc,ico]=info[currentPage];
+ return `<section class="panel module-intro"><div class="module-icon">${icon(ico,25)}</div><div><span class="eyebrow">MÓDULO DO INDOOR</span><h2>${name}</h2><p>${desc}</p><span class="module-status">Módulo planejado · interface inicial</span></div></section><section class="panel module-placeholder"><div class="empty-icon">${icon(ico,24)}</div><h3>${name} será configurado aqui</h3><p>Esta seção já está organizada no menu. A próxima etapa é conectar seus dados e ações reais, sem apresentar recursos como concluídos antes de estarem funcionando.</p></section>`;
 }
 function renderOverview() {
  const online=screens.filter(s=>s.status==="online").length;
@@ -212,6 +219,7 @@ function filterRows(value){document.querySelectorAll("tbody tr").forEach(row=>ro
 function filterCards(value){document.querySelectorAll(".screen-card,.media-card").forEach(card=>card.style.display=card.innerText.toLowerCase().includes(value.toLowerCase())?"":"none");}
 function globalFilter(value){if(!value)return;const targets={clients:"clients",telas:"screens",mídia:"media",playlists:"playlists"};const match=Object.keys(targets).find(k=>value.toLowerCase().includes(k));if(match){currentPage=targets[match];render();}}
 function handleAction(action,id){
+ if(action==="toggle-more"){moreExpanded=!moreExpanded;render();return;}
  if(action==="add-client")return addClientModal();
  if(action==="add-screen"){if(!clients.length){toast("Cadastre um cliente antes de adicionar uma tela.","info");currentPage="clients";render();return;}return addScreenModal();}
  if(action==="upload")return chooseMediaScreen();
