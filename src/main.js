@@ -256,7 +256,7 @@ function submitModal(){
 }
 function chooseMediaScreen(){
  if(!screens.length){toast("Cadastre uma tela antes de enviar mídias.","info");currentPage="screens";render();return;}
- showModal("Enviar mídias para uma tela",'<form id="media-target-form">'+selectField("Escolha a tela","screenId",screens.map(s=>[s.id,s.name+" — "+clientName(s.clientId)]))+'</form>',"Continuar");
+ showModal("Enviar mídias para uma tela",'<form id="modal-form">'+selectField("Escolha a tela","screenId",screens.map(s=>[s.id,s.name+" — "+clientName(s.clientId)]))+'</form>',"Continuar");
  modal={title:"Selecionar tela para envio"};
 }
 async function uploadFiles(screenId){
@@ -283,7 +283,7 @@ function getMediaDimensions(file,type){
  return new Promise(resolve=>{
   const url=URL.createObjectURL(file);
   if(type==="video"){
-   const el=document.createElement("video");el.preload="metadata";el.onloadedmetadata=()=>{resolve({width:el.videoWidth,height:el.videoHeight,duration=Number.isFinite(el.duration)?Math.round(el.duration)+"s":""});URL.revokeObjectURL(url);};el.onerror=()=>{resolve({});URL.revokeObjectURL(url);};el.src=url;
+   const el=document.createElement("video");el.preload="metadata";el.onloadedmetadata=()=>{resolve({width:el.videoWidth,height:el.videoHeight,duration:Number.isFinite(el.duration)?Math.round(el.duration)+"s":""});URL.revokeObjectURL(url);};el.onerror=()=>{resolve({});URL.revokeObjectURL(url);};el.src=url;
   }else{
    const img=new Image();img.onload=()=>{resolve({width:img.naturalWidth,height:img.naturalHeight});URL.revokeObjectURL(url);};img.onerror=()=>{resolve({});URL.revokeObjectURL(url);};img.src=url;
   }
