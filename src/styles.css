@@ -46,3 +46,5 @@
 .pairing-card{display:grid;gap:10px;justify-items:center;text-align:center;border:1px solid #34443a;background:#18221b;border-radius:9px;padding:18px}.pairing-eyebrow{font-size:9px;letter-spacing:1px;color:#b4e65b}.pairing-code{font:800 27px monospace;letter-spacing:3px;color:#e4f2d8}.pairing-card p{font-size:10px;line-height:1.6;color:#aab6a6;margin:0}.pairing-card a{font-size:10px;color:#b4e65b;overflow-wrap:anywhere}
 @media(max-width:900px){.terminal-overview{grid-template-columns:repeat(3,minmax(0,1fr))}.terminal-row{grid-template-columns:38px 1fr auto}.terminal-state{grid-column:2}.terminal-actions{grid-column:3;grid-row:1/3}}
 @media(max-width:560px){.terminal-overview{grid-template-columns:repeat(2,minmax(0,1fr))}.terminal-row{grid-template-columns:34px 1fr;gap:9px;padding:12px}.terminal-actions{grid-column:2;grid-row:auto;justify-content:flex-start}.terminal-state{grid-column:2}.terminal-tabs{gap:14px}.terminal-tabs button{font-size:10px}}
+
+.bucket-devices{display:flex;flex-wrap:wrap;gap:5px;margin-top:8px}.bucket-devices span{font-size:8px;color:#c7d2df;background:#202a35;border-radius:5px;padding:4px 6px}
