@@ -21,7 +21,8 @@ let screens = load("indoor-screens", seedScreens);
 let media = load("indoor-media", seedMedia);
 let playlists = load("indoor-playlists", seedPlaylists);
 let schedules = load("indoor-schedules", seedSchedules);
-let currentPage = "overview";\nlet screenTab = "terminals";
+let currentPage = "overview";
+let screenTab = "terminals";
 let moreExpanded = false;
 let selectedClient = null;
 let modal = null;
@@ -212,7 +213,8 @@ function bindPage(){
  document.querySelector("#client-status-filter")?.addEventListener("change",e=>document.querySelectorAll("tbody tr").forEach(row=>row.style.display=(!e.target.value||row.dataset.status===e.target.value)?"":"none"));
  document.querySelector("#screen-status-filter")?.addEventListener("change",e=>document.querySelectorAll(".screen-card").forEach(card=>card.style.display=(!e.target.value||card.dataset.status===e.target.value)?"":"none"));
  document.querySelectorAll("[data-media-filter]").forEach(el=>el.addEventListener("click",()=>{document.querySelectorAll("[data-media-filter]").forEach(b=>b.classList.remove("active"));el.classList.add("active");document.querySelectorAll(".media-card").forEach(card=>card.style.display=(el.dataset.mediaFilter==="all"||card.dataset.type===el.dataset.mediaFilter)?"":"none");}));
- document.querySelector("#screen-filter")?.addEventListener("input",e=>filterCards(e.target.value));\n document.querySelectorAll("[data-screen-tab]").forEach(el=>el.addEventListener("click",()=>{screenTab=el.dataset.screenTab;render();}));
+ document.querySelector("#screen-filter")?.addEventListener("input",e=>filterCards(e.target.value));
+ document.querySelectorAll("[data-screen-tab]").forEach(el=>el.addEventListener("click",()=>{screenTab=el.dataset.screenTab;render();}));
  document.querySelector("#media-filter")?.addEventListener("input",e=>document.querySelectorAll(".media-card").forEach(card=>card.style.display=card.innerText.toLowerCase().includes(e.target.value.toLowerCase())?"":"none"));
 }
 function filterRows(value){document.querySelectorAll("tbody tr").forEach(row=>row.style.display=row.innerText.toLowerCase().includes(value.toLowerCase())?"":"none");}
@@ -228,7 +230,9 @@ function handleAction(action,id){
  if(action==="add-playlist")return addPlaylistModal();
  if(action==="playlist-edit")return addPlaylistModal(playlists.find(p=>p.id===id));
  if(action==="add-schedule"){if(!screens.length||!playlists.length){toast("Adicione uma tela e crie uma playlist antes.","info");return;}return addScheduleModal();}
- if(action==="screen-detail")return screenDetail(id);\n if(action==="terminal-pair")return terminalPair(id);\n if(action==="copy-pairing"){const s=screens.find(x=>x.id===id);if(s)navigator.clipboard?.writeText(location.origin+"/player.html?screen="+s.id).then(()=>toast("Link copiado.")).catch(()=>toast("Não foi possível copiar.","info"));return;}
+ if(action==="screen-detail")return screenDetail(id);
+ if(action==="terminal-pair")return terminalPair(id);
+ if(action==="copy-pairing"){const s=screens.find(x=>x.id===id);if(s)navigator.clipboard?.writeText(location.origin+"/player.html?screen="+s.id).then(()=>toast("Link copiado.")).catch(()=>toast("Não foi possível copiar.","info"));return;}
  if(action==="client-detail")return clientDetail(id);
  if(action==="modal-submit")return submitModal();
  if(action==="close-modal"){document.querySelector("#modal-root").innerHTML="";if(activePreviewUrl){URL.revokeObjectURL(activePreviewUrl);activePreviewUrl=null;}return;}
