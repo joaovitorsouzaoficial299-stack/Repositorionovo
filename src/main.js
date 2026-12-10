@@ -3,36 +3,12 @@ import { createIcons, LayoutDashboard, Monitor, Users, Images, ListVideo, Calend
 
 const icons = { LayoutDashboard, Monitor, Users, Images, ListVideo, CalendarDays, ChartNoAxesCombined, Settings, Search, Bell, Plus, Upload, MoreHorizontal, CircleHelp, ChevronDown, ChevronRight, Wifi, WifiOff, Play, Pause, Clock3, MapPin, Video, ImageIcon, ArrowUpRight, ArrowDownRight, MonitorPlay, X, Check, Trash2, ExternalLink, Power, RefreshCw, Building2, HardDrive, Activity, SlidersHorizontal, Menu, Pencil, Copy, Eye, Smartphone, CalendarClock };
 
-const seedClients = [
-  {id:"client-01",name:"Barbearia Central",contact:"Marcos Oliveira",city:"Uberlândia, MG",screens:3,status:"active",email:"contato@barbeariacentral.com.br"},
-  {id:"client-02",name:"Mercado Avenida",contact:"Renata Costa",city:"Uberlândia, MG",screens:5,status:"active",email:"renata@mercadoavenida.com.br"},
-  {id:"client-03",name:"Clínica Vida Leve",contact:"Dr. Paulo Mendes",city:"Araguari, MG",screens:2,status:"active",email:"paulo@vidaleve.com.br"},
-  {id:"client-04",name:"Studio Forma",contact:"Camila Rocha",city:"Uberlândia, MG",screens:1,status:"paused",email:"camila@studioforma.com.br"}
-];
-const seedScreens = [
-  {id:"screen-01",name:"Recepção principal",clientId:"client-01",location:"Barbearia Central · Recepção",platform:"Android TV",status:"online",lastSeen:"Agora",playlistId:"playlist-01",autoStart:true},
-  {id:"screen-02",name:"Área de espera",clientId:"client-01",location:"Barbearia Central · Espera",platform:"Android TV",status:"online",lastSeen:"há 2 min",playlistId:"playlist-01",autoStart:true},
-  {id:"screen-03",name:"Caixa",clientId:"client-02",location:"Mercado Avenida · Caixa",platform:"Samsung Tizen",status:"online",lastSeen:"há 4 min",playlistId:"playlist-02",autoStart:true},
-  {id:"screen-04",name:"Corredor principal",clientId:"client-02",location:"Mercado Avenida · Corredor",platform:"Samsung Tizen",status:"offline",lastSeen:"há 3 horas",playlistId:"playlist-02",autoStart:true},
-  {id:"screen-05",name:"Sala de espera",clientId:"client-03",location:"Clínica Vida Leve · Sala 1",platform:"Android TV",status:"online",lastSeen:"Agora",playlistId:"playlist-03",autoStart:true}
-];
-const seedMedia = [
-  {id:"media-01",name:"Campanha de verão.mp4",type:"video",size:"18,4 MB",duration:"00:30",date:"Hoje"},
-  {id:"media-02",name:"Oferta da semana.mp4",type:"video",size:"12,8 MB",duration:"00:15",date:"Ontem"},
-  {id:"media-03",name:"Combo especial.png",type:"image",size:"2,1 MB",duration:"10s",date:"Ontem"},
-  {id:"media-04",name:"Institucional.mp4",type:"video",size:"42,6 MB",duration:"01:00",date:"08 dez"}
-];
-const seedPlaylists = [
-  {id:"playlist-01",name:"Barbearia — Institucional",items:["media-01","media-03"],screens:2,updated:"Hoje, 14:32"},
-  {id:"playlist-02",name:"Ofertas do mercado",items:["media-02","media-03"],screens:2,updated:"Hoje, 11:10"},
-  {id:"playlist-03",name:"Clínica — Boas-vindas",items:["media-04"],screens:1,updated:"Ontem, 17:45"}
-];
+const seedClients = [];
+const seedScreens = [];
+const seedMedia = [];
+const seedPlaylists = [];
 
-const seedSchedules = [
-  {id:"schedule-01",screenId:"screen-01",playlistId:"playlist-01",start:"08:00",end:"22:00",days:[0,1,2,3,4,5,6],enabled:true},
-  {id:"schedule-02",screenId:"screen-03",playlistId:"playlist-02",start:"09:00",end:"18:00",days:[1,2,3,4,5,6],enabled:true},
-  {id:"schedule-03",screenId:"screen-05",playlistId:"playlist-03",start:"08:00",end:"20:00",days:[1,2,3,4,5],enabled:true}
-];
+const seedSchedules = [];
 if (!localStorage.getItem("indoor-clean-start-v2")) {
   ["indoor-clients","indoor-screens","indoor-media","indoor-playlists","indoor-schedules"].forEach(key=>localStorage.removeItem(key));
   localStorage.setItem("indoor-clean-start-v2","1");
