@@ -25,6 +25,7 @@ let currentPage = "overview";
 let selectedClient = null;
 let modal = null;
 let toastTimer;
+let activePreviewUrl = null;
 
 function persist() {
   localStorage.setItem("indoor-clients", JSON.stringify(clients));
@@ -101,12 +102,23 @@ function renderClients() {
  if(!screens.length) return '<div class="panel empty-state"><div class="empty-icon">'+icon("monitor",25)+'</div><h2>Nenhuma tela cadastrada</h2><p>Cadastre uma TV para gerar o link individual do player.</p><button class="btn btn-primary" data-action="add-screen">'+icon("plus",16)+' Adicionar primeira tela</button></div>';
  return '<div class="filter-row screen-filters"><label class="table-search">'+icon("search",16)+'<input id="screen-filter" placeholder="Buscar tela ou cliente..." /></label><select class="filter-select" id="screen-status-filter"><option value="">Todos os status</option><option value="online">Online</option><option value="offline">Sem comunicação / Offline</option><option value="attention">Com erro</option></select><button class="filter-btn" data-action="refresh-screens">'+icon("refresh-cw",15)+' Atualizar</button></div><div class="screen-grid">'+screens.map(s=>'<article class="screen-card" data-status="'+s.status+'"><div class="screen-preview"><div class="preview-top"><span class="preview-live">'+(s.status==="online"?"AO VIVO":"AGUARDANDO CONEXÃO")+'</span></div><div class="preview-ad"><div class="preview-ad-brand">IN<span>•</span></div><strong>'+s.name+'</strong><small>PLAYER INDOOR</small></div><div class="preview-bottom"><span>'+s.platform+'</span><span>16:9</span></div></div><div class="screen-card-body"><div class="screen-card-title"><div><h3>'+s.name+'</h3><p>'+clientName(s.clientId)+'</p></div>'+screenStatusTag(s)+'</div><div class="screen-meta"><span>'+icon("map-pin",14)+' '+(s.location||"Local não informado")+'</span><span>'+icon("clock-3",14)+' '+(s.lastSeen||"Nunca conectado")+'</span><span>'+icon("play",14)+' '+(media.find(m=>m.id===s.currentMediaId)?.name||"Nenhum conteúdo reportado")+'</span>'+(s.lastError?'<span class="screen-error">'+icon("alert-circle",14)+' '+s.lastError+'</span>':"")+'</div><div class="screen-card-actions"><button class="btn btn-small btn-secondary" data-action="screen-detail" data-id="'+s.id+'">'+icon("sliders-horizontal",14)+' Configurar</button><a class="btn btn-small btn-primary" href="https://midia-indoor-five.vercel.app/player.html?screen='+s.id+'" target="_blank" rel="noopener">'+icon("play",14)+' Abrir player</a></div></div></article>').join("")+'</div>';
 }function renderMedia() {
- const videos=media.filter(m=>m.type==="video").length;
- const images=media.filter(m=>m.type==="image").length;
- return '<div class="media-toolbar"><div class="media-tabs"><button class="active" data-media-filter="all">Todos <span>'+media.length+'</span></button><button data-media-filter="video">Vídeos <span>'+videos+'</span></button><button data-media-filter="image">Imagens <span>'+images+'</span></button></div><label class="table-search">'+icon("search",16)+'<input id="media-filter" placeholder="Buscar arquivo..." /></label></div>'+
- (media.length?'<div class="media-grid">'+media.map(m=>'<article class="media-card" data-type="'+m.type+'"><div class="media-thumb">'+icon(m.type==="video"?"play":"image",25)+'<span class="media-kind">'+(m.type==="video"?"VÍDEO":"IMAGEM")+'</span><button class="media-more" data-action="media-delete" data-id="'+m.id+'">'+icon("trash-2",15)+'</button></div><div class="media-info"><div><strong>'+m.name+'</strong><small>'+m.size+' · '+m.duration+'</small></div></div></article>').join("")+'</div>':'<div class="panel empty-state"><div class="empty-icon">'+icon("images",25)+'</div><h2>Sua biblioteca está vazia</h2><p>Envie vídeos e imagens para montar suas campanhas.</p><button class="btn btn-primary" data-action="upload">'+icon("upload",16)+' Enviar primeiro arquivo</button></div>')+
- '<div class="upload-drop" data-action="upload"><div class="upload-icon">'+icon("upload",21)+'</div><strong>Arraste arquivos ou clique para enviar</strong><p>MP4, WebM, JPG, PNG ou WebP · Salvos neste navegador</p><button class="btn btn-secondary btn-small" type="button">Selecionar arquivos</button></div>';
-}function renderPlaylists() {
+ const total=media.length;
+ const screenSections=screens.map(s=>{
+   const items=media.filter(m=>(m.screenIds||[]).includes(s.id));
+   return `<section class="screen-media-section">
+    <div class="screen-media-heading"><div class="screen-media-title"><span class="screen-media-icon">${icon("monitor",18)}</span><div><h2>${s.name}</h2><p>${clientName(s.clientId)} · ${items.length} arquivo(s)</p></div></div><button class="btn btn-primary btn-small" data-action="media-upload-screen" data-id="${s.id}">${icon("upload",14)} Adicionar mídias</button></div>
+    ${items.length?'<div class="media-grid">'+items.map(m=>mediaCard(m)).join("")+'</div>':'<div class="screen-media-empty"><span>'+icon("images",20)+'</span><div><strong>Nenhuma mídia nesta tela</strong><small>Envie vídeos e imagens para esta TV. Os arquivos serão exibidos em loop.</small></div><button class="btn btn-secondary btn-small" data-action="media-upload-screen" data-id="'+s.id+'">Enviar primeiro arquivo</button></div>'}
+   </section>`;
+ }).join("");
+ const unassigned=media.filter(m=>!(m.screenIds||[]).length);
+ return '<div class="media-toolbar"><div><div class="media-tabs"><span class="media-summary">'+total+' arquivo(s) · '+media.filter(m=>m.type==="video").length+' vídeos · '+media.filter(m=>m.type==="image").length+' imagens</span></div><p class="media-helper">Cada tela possui sua própria biblioteca. Os arquivos selecionados serão repetidos continuamente no player.</p></div><button class="btn btn-secondary" data-action="upload">'+icon("upload",15)+' Enviar mídias</button></div>'+
+ (screens.length?screenSections:'<div class="panel empty-state"><div class="empty-icon">'+icon("monitor",25)+'</div><h2>Cadastre uma tela primeiro</h2><p>Depois você poderá enviar mídias separadas para cada TV.</p><button class="btn btn-primary" data-page="screens">Ir para telas</button></div>')+
+ (unassigned.length?'<section class="screen-media-section"><div class="screen-media-heading"><div class="screen-media-title"><span class="screen-media-icon">'+icon("folder",18)+'</span><div><h2>Arquivos sem tela vinculada</h2><p>'+unassigned.length+' arquivo(s) ainda não atribuídos</p></div></div></div><div class="media-grid">'+unassigned.map(m=>mediaCard(m)).join("")+'</div></section>':'');
+}
+function mediaCard(m){
+ return '<article class="media-card" data-type="'+m.type+'"><button class="media-thumb '+(m.type==="image"?"image-thumb":"")+'" data-action="media-preview" data-id="'+m.id+'" aria-label="Pré-visualizar '+m.name+'">'+icon(m.type==="video"?"play":"image",25)+'<span class="media-kind">'+(m.type==="video"?"VÍDEO":"IMAGEM")+'</span><span class="media-preview-hint">Prévia</span></button><div class="media-info"><div><strong title="'+m.name+'">'+m.name+'</strong><small>'+m.size+' · '+(m.duration||"Imagem")+'</small><small class="media-resolution">'+(m.width&&m.height?m.width+" × "+m.height:"Resolução não identificada")+'</small></div><button class="media-more" data-action="media-delete" data-id="'+m.id+'">'+icon("trash-2",15)+'</button></div></article>';
+}
+function renderPlaylists() {
  if(!playlists.length) return '<div class="panel empty-state"><div class="empty-icon">'+icon("list-video",25)+'</div><h2>Nenhuma playlist criada</h2><p>Envie suas mídias e organize a sequência de exibição.</p><button class="btn btn-primary" data-action="add-playlist">'+icon("plus",16)+' Criar primeira playlist</button></div>';
  return '<div class="playlist-grid">'+playlists.map(p=>'<article class="playlist-card"><div class="playlist-art"><div class="playlist-art-top"><span>PLAYLIST</span><button class="row-more" data-action="playlist-delete" data-id="'+p.id+'">'+icon("trash-2",15)+'</button></div><div class="playlist-stack"><span></span><span></span><span></span></div><div class="playlist-art-bottom">'+icon("list-video",22)+' <strong>'+p.items.length+' MÍDIAS</strong></div></div><div class="playlist-card-body"><h3>'+p.name+'</h3><p>'+screens.filter(s=>s.playlistId===p.id).length+' telas vinculadas · Atualizada '+p.updated+'</p><div class="playlist-items">'+p.items.map(id=>{const m=media.find(x=>x.id===id);return m?'<span>'+icon(m.type==="video"?"video":"image",13)+' '+m.name+'</span>':""}).join("")+'</div><button class="btn btn-secondary btn-small full-btn" data-action="playlist-edit" data-id="'+p.id+'">'+icon("pencil",14)+' Editar playlist</button></div></article>').join("")+'</div>';
 }function renderSchedule() {
@@ -133,7 +145,7 @@ function addScheduleModal() {
 }
 function screenDetail(id) {
  const s=screens.find(x=>x.id===id); if(!s)return;
- showModal("Configurar tela",`<form id="modal-form" data-id="${id}"><div class="detail-status">${screenStatusTag(s)} <span>ID: ${s.id} · Código: <b class="device-code">${s.deviceCode||"Não gerado"}</b></span></div>${field("Nome da tela","name","", "text",s.name)}${selectField("Cliente","clientId",clients.map(c=>[c.id,c.name]))}${field("Local de instalação","location","", "text",s.location)}${selectField("Playlist vinculada","playlistId",[["","Nenhuma playlist"],...playlists.map(p=>[p.id,p.name])])}<div class="detail-note"><b>Monitoramento</b><br>Status: ${!s.lastSeenAt && s.lastSeen==="Nunca conectado"?"Sem comunicação":s.status==="online"?"Online":"Offline"}<br>Última comunicação: ${s.lastSeen||"Nunca conectado"}<br>Conteúdo atual: ${media.find(m=>m.id===s.currentMediaId)?.name||"Não informado"}${s.lastError?"<br>Último erro: "+s.lastError:""}</div><label class="switch-field"><span><b>Inicialização automática</b><small>Retomar o player quando a TV ligar (depende do sistema da TV).</small></span><input type="checkbox" name="autoStart" ${s.autoStart?"checked":""}/><i></i></label><div class="detail-actions"><a class="btn btn-secondary btn-small" target="_blank" href="https://midia-indoor-five.vercel.app/player.html?screen=${s.id}">${icon("external-link",14)} Abrir player</a></div></form>`);
+ showModal("Configurar tela",`<form id="modal-form" data-id="${id}"><div class="detail-status">${screenStatusTag(s)} <span>ID: ${s.id} · Código: <b class="device-code">${s.deviceCode||"Não gerado"}</b></span></div>${field("Nome da tela","name","", "text",s.name)}${selectField("Cliente","clientId",clients.map(c=>[c.id,c.name]))}${field("Local de instalação","location","", "text",s.location)}${selectField("Resolução de conteúdo","outputResolution",[["auto","Automática (recomendada)"],["1280x720","HD · 1280 × 720"],["1920x1080","Full HD · 1920 × 1080"],["3840x2160","4K · 3840 × 2160"]])}${selectField("Ajuste da imagem","mediaFit",[["contain","Mostrar conteúdo inteiro"],["cover","Preencher a tela (pode cortar)"]])}${selectField("Playlist vinculada","playlistId",[["","Nenhuma playlist"],...playlists.map(p=>[p.id,p.name])])}<div class="detail-note"><b>Monitoramento</b><br>Status: ${!s.lastSeenAt && s.lastSeen==="Nunca conectado"?"Sem comunicação":s.status==="online"?"Online":"Offline"}<br>Última comunicação: ${s.lastSeen||"Nunca conectado"}<br>Conteúdo atual: ${media.find(m=>m.id===s.currentMediaId)?.name||"Não informado"}${s.lastError?"<br>Último erro: "+s.lastError:""}</div><label class="switch-field"><span><b>Inicialização automática</b><small>Retomar o player quando a TV ligar (depende do sistema da TV).</small></span><input type="checkbox" name="autoStart" ${s.autoStart?"checked":""}/><i></i></label><div class="detail-actions"><a class="btn btn-secondary btn-small" target="_blank" href="https://midia-indoor-five.vercel.app/player.html?screen=${s.id}">${icon("external-link",14)} Abrir player</a></div></form>`);
 }
 function clientDetail(id) {
  const c=clients.find(x=>x.id===id); if(!c)return;
@@ -188,15 +200,17 @@ function globalFilter(value){if(!value)return;const targets={clients:"clients",t
 function handleAction(action,id){
  if(action==="add-client")return addClientModal();
  if(action==="add-screen"){if(!clients.length){toast("Cadastre um cliente antes de adicionar uma tela.","info");currentPage="clients";render();return;}return addScreenModal();}
- if(action==="upload")return uploadFiles();
+ if(action==="upload")return chooseMediaScreen();
+  if(action==="media-upload-screen")return uploadFiles(id);
+  if(action==="media-preview")return previewMedia(id);
  if(action==="add-playlist")return addPlaylistModal();
  if(action==="playlist-edit")return addPlaylistModal(playlists.find(p=>p.id===id));
  if(action==="add-schedule"){if(!screens.length||!playlists.length){toast("Adicione uma tela e crie uma playlist antes.","info");return;}return addScheduleModal();}
  if(action==="screen-detail")return screenDetail(id);
  if(action==="client-detail")return clientDetail(id);
  if(action==="modal-submit")return submitModal();
- if(action==="close-modal"){document.querySelector("#modal-root").innerHTML="";return;}
- if(action==="media-delete"){media=media.filter(m=>m.id!==id);persist();render();toast("Arquivo removido da biblioteca.");return;}
+ if(action==="close-modal"){document.querySelector("#modal-root").innerHTML="";if(activePreviewUrl){URL.revokeObjectURL(activePreviewUrl);activePreviewUrl=null;}return;}
+ if(action==="media-delete"){media=media.filter(m=>m.id!==id);screens=screens.map(s=>({...s,mediaIds:(s.mediaIds||[]).filter(x=>x!==id)}));deleteAsset(id).catch(()=>{});persist();render();toast("Arquivo removido.");return;}
  if(action==="playlist-delete"){playlists=playlists.filter(p=>p.id!==id);persist();render();toast("Playlist removida.");return;}
  if(action==="schedule-delete"){schedules=schedules.filter(s=>s.id!==id);persist();render();toast("Programação removida.");return;}
  
@@ -212,13 +226,14 @@ function handleAction(action,id){
 function submitModal(){
  const form=document.querySelector("#modal-form");if(!form)return;
  const data=new FormData(form);const id=form.dataset.id;
+ if(modal.title==="Selecionar tela para envio"){const target=data.get("screenId");document.querySelector("#modal-root").innerHTML="";modal=null;return uploadFiles(target);}
  if(modal.title==="Adicionar cliente"){
   if(!data.get("name"))return toast("Informe o nome do estabelecimento.","info");
   clients.push({id:"client-"+crypto.randomUUID().slice(0,8),name:data.get("name"),contact:data.get("contact"),email:data.get("email"),phone:data.get("phone"),address:data.get("address"),district:data.get("district"),city:data.get("city"),state:data.get("state"),postalCode:data.get("postalCode"),status:"active"});
   toast("Cliente cadastrado com sucesso!");
  }else if(modal.title==="Adicionar nova tela"){
   if(!data.get("name"))return toast("Informe o nome da tela.","info");
-  screens.push({id:"screen-"+crypto.randomUUID().slice(0,8),deviceCode:"IND-"+crypto.randomUUID().slice(0,6).toUpperCase(),name:data.get("name"),clientId:data.get("clientId"),location:data.get("location"),platform:data.get("platform"),status:"offline",lastSeen:"Nunca conectado",lastSeenAt:null,currentMediaId:null,lastError:null,playlistId:"",autoStart:true});
+  screens.push({id:"screen-"+crypto.randomUUID().slice(0,8),deviceCode:"IND-"+crypto.randomUUID().slice(0,6).toUpperCase(),name:data.get("name"),clientId:data.get("clientId"),location:data.get("location"),platform:data.get("platform"),status:"offline",lastSeen:"Nunca conectado",lastSeenAt:null,currentMediaId:null,lastError:null,playlistId:"",autoStart:true,outputResolution:"auto",mediaFit:"contain",mediaIds:[]});
   toast("Tela cadastrada. Código de pareamento será gerado na próxima etapa.");
  }else if(modal.title==="Nova playlist"||modal.title==="Editar playlist"){
   const items=data.getAll("items");
@@ -227,7 +242,7 @@ function submitModal(){
   else playlists.push({id:"playlist-"+crypto.randomUUID().slice(0,8),name:data.get("name"),description:data.get("description"),items,screens:0,updated:"Agora"});
   toast("Playlist salva com sucesso!");
  }else if(modal.title==="Configurar tela"){
-  screens=screens.map(s=>s.id===id?{...s,name:data.get("name"),clientId:data.get("clientId"),location:data.get("location"),playlistId:data.get("playlistId"),autoStart:data.get("autoStart")==="on"}:s);
+  screens=screens.map(s=>s.id===id?{...s,name:data.get("name"),clientId:data.get("clientId"),location:data.get("location"),outputResolution:data.get("outputResolution")||"auto",mediaFit:data.get("mediaFit")||"contain",playlistId:data.get("playlistId"),autoStart:data.get("autoStart")==="on"}:s);
   toast("Configurações da tela salvas.");
  }else if(modal.title==="Detalhes do cliente"){
   clients=clients.map(c=>c.id===id?{...c,name:data.get("name"),contact:data.get("contact"),email:data.get("email"),address:data.get("address"),district:data.get("district"),city:data.get("city"),state:data.get("state"),postalCode:data.get("postalCode"),status:data.get("status")}:c);
@@ -239,22 +254,52 @@ function submitModal(){
  }
  persist();document.querySelector("#modal-root").innerHTML="";render();
 }
-async function uploadFiles(){
- const input=document.createElement("input");input.type="file";input.accept="video/mp4,video/webm,image/jpeg,image/png,image/webp";input.multiple=true;
+function chooseMediaScreen(){
+ if(!screens.length){toast("Cadastre uma tela antes de enviar mídias.","info");currentPage="screens";render();return;}
+ showModal("Enviar mídias para uma tela",'<form id="media-target-form">'+selectField("Escolha a tela","screenId",screens.map(s=>[s.id,s.name+" — "+clientName(s.clientId)]))+'</form>',"Continuar");
+ modal={title:"Selecionar tela para envio"};
+}
+async function uploadFiles(screenId){
+ if(!screenId)return chooseMediaScreen();
+ const input=document.createElement("input");input.type="file";input.accept="video/mp4,video/webm,video/ogg,image/jpeg,image/png,image/webp";input.multiple=true;
  input.onchange=async()=>{
   const files=[...input.files];if(!files.length)return;
-  const db=await openMediaDb();
-  for(const file of files){
-   const id="media-"+crypto.randomUUID().slice(0,10);
-   const type=file.type.startsWith("video")?"video":"image";
-   const entry={id,name:file.name,type,size:(file.size/1024/1024).toFixed(1).replace(".",",")+" MB",duration:type==="video"?"A detectar":"10s",date:"Agora"};
-   media.unshift(entry);
-   await saveBlob(db,{id,blob:file,name:file.name,type,mimeType:file.type});
-  }
-  persist();render();toast(files.length+" arquivo(s) adicionados à biblioteca local.");
+  try{
+   const db=await openMediaDb();
+   for(const file of files){
+    const id="media-"+crypto.randomUUID().slice(0,10);
+    const type=file.type.startsWith("video")?"video":"image";
+    const dimensions=await getMediaDimensions(file,type);
+    const entry={id,name:file.name,type,size:(file.size/1024/1024).toFixed(1).replace(".",",")+" MB",duration:dimensions.duration||(type==="video"?"A detectar":"Imagem"),width:dimensions.width,height:dimensions.height,screenIds:[screenId],date:"Agora"};
+    media.unshift(entry);
+    await saveBlob(db,{id,blob:file,name:file.name,type,mimeType:file.type});
+   }
+   persist();render();toast(files.length+" arquivo(s) adicionados à tela.");
+  }catch(error){console.error(error);toast("Não foi possível salvar os arquivos neste navegador.","info");}
  };
  input.click();
 }
-function openMediaDb(){return new Promise((resolve,reject)=>{const r=indexedDB.open("indoor-media-db",1);r.onupgradeneeded=()=>r.result.createObjectStore("assets",{keyPath:"id"});r.onsuccess=()=>resolve(r.result);r.onerror=()=>reject(r.error);});}
+function getMediaDimensions(file,type){
+ return new Promise(resolve=>{
+  const url=URL.createObjectURL(file);
+  if(type==="video"){
+   const el=document.createElement("video");el.preload="metadata";el.onloadedmetadata=()=>{resolve({width:el.videoWidth,height:el.videoHeight,duration=Number.isFinite(el.duration)?Math.round(el.duration)+"s":""});URL.revokeObjectURL(url);};el.onerror=()=>{resolve({});URL.revokeObjectURL(url);};el.src=url;
+  }else{
+   const img=new Image();img.onload=()=>{resolve({width:img.naturalWidth,height:img.naturalHeight});URL.revokeObjectURL(url);};img.onerror=()=>{resolve({});URL.revokeObjectURL(url);};img.src=url;
+  }
+ });
+}
+async function previewMedia(id){
+ const item=media.find(m=>m.id===id);if(!item)return;
+ const asset=await getAsset(id).catch(()=>null);if(!asset?.blob){toast("Arquivo não encontrado no armazenamento local.","info");return;}
+ if(activePreviewUrl)URL.revokeObjectURL(activePreviewUrl);
+ activePreviewUrl=URL.createObjectURL(asset.blob);
+ const content=item.type==="video"?'<video class="media-preview-player" controls autoplay muted playsinline src="'+activePreviewUrl+'"></video>':'<img class="media-preview-image" src="'+activePreviewUrl+'" alt="'+item.name+'">';
+ showModal("Prévia da mídia",'<div class="media-preview-wrap">'+content+'</div><div class="detail-note"><b>'+item.name+'</b><br>'+item.type.toUpperCase()+' · '+item.size+' · '+(item.width&&item.height?item.width+" × "+item.height:"Dimensões não identificadas")+'</div>',"Fechar");
+}
+async function deleteAsset(id){
+ const db=await openMediaDb();return new Promise(resolve=>{const tx=db.transaction("assets","readwrite");tx.objectStore("assets").delete(id);tx.oncomplete=resolve;tx.onerror=resolve;});
+}
+function openMediaDb(){return new Promise((resolve,reject)=>{const r=indexedDB.open("indoor-media-db",1);r.onupgradeneeded=()=>{if(!r.result.objectStoreNames.contains("assets"))r.result.createObjectStore("assets",{keyPath:"id"});};r.onsuccess=()=>resolve(r.result);r.onerror=()=>reject(r.error);});}
 function saveBlob(db,item){return new Promise((resolve,reject)=>{const tx=db.transaction("assets","readwrite");tx.objectStore("assets").put(item);tx.oncomplete=resolve;tx.onerror=()=>reject(tx.error);});}
 render();
