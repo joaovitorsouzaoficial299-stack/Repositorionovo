@@ -48,3 +48,13 @@
 @media(max-width:560px){.terminal-overview{grid-template-columns:repeat(2,minmax(0,1fr))}.terminal-row{grid-template-columns:34px 1fr;gap:9px;padding:12px}.terminal-actions{grid-column:2;grid-row:auto;justify-content:flex-start}.terminal-state{grid-column:2}.terminal-tabs{gap:14px}.terminal-tabs button{font-size:10px}}
 
 .bucket-devices{display:flex;flex-wrap:wrap;gap:5px;margin-top:8px}.bucket-devices span{font-size:8px;color:#c7d2df;background:#202a35;border-radius:5px;padding:4px 6px}
+
+/* Menu expandido inspirado na referência DSPLAY */
+.more-toggle{margin-top:4px}.more-menu{padding:4px 0 8px 10px;border-left:1px solid #2b3541;margin:2px 0 8px 17px}
+.more-heading{font-size:8px;letter-spacing:1.1px;color:#748195;padding:12px 10px 5px}
+.more-menu .nav-item{font-size:11px;min-height:34px;padding:7px 10px}
+.module-intro{display:flex;align-items:flex-start;gap:15px;padding:20px;margin-bottom:14px}
+.module-icon{width:46px;height:46px;border-radius:12px;background:#202b25;color:#b4e65b;display:grid;place-items:center;flex-shrink:0}
+.module-intro h2{font-size:16px;margin:5px 0}.module-intro p{font-size:11px;color:#98a4b4;margin:0 0 9px}.module-status{font-size:9px;color:#b4e65b;background:#202b25;border-radius:20px;padding:5px 9px}
+.module-placeholder{min-height:220px;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:28px}
+.module-placeholder h3{font-size:13px;margin:12px 0 5px}.module-placeholder p{max-width:430px;font-size:10px;line-height:1.7;color:#8d99a9}
