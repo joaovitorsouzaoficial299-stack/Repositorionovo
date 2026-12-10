@@ -14,8 +14,10 @@ async function play(){
  const queue=assigned.length?assigned:playlistItems;
  if(!queue.length){root.innerHTML='<div class="player-empty"><div class="player-mark">IN<span>•</span></div><p>PLAYER INDOOR</p><h1>'+screen.name+'</h1><small>Nenhuma mídia vinculada a esta tela.</small></div><div class="player-status"><span></span> AGUARDANDO MÍDIA</div>';return;}
  const fit=screen.mediaFit||"contain";
- root.innerHTML='<div id="player-stage" class="player-stage '+fit+'"></div><div class="player-status"><span></span> '+screen.name+'</div>';
+ const resolutionLabel=({auto:"AUTO","1280x720":"HD","1920x1080":"FULL HD","3840x2160":"4K"})[screen.outputResolution||"auto"]||"AUTO";
+ root.innerHTML='<div id="player-stage" class="player-stage '+fit+'"></div><div class="player-status"><span></span> '+screen.name+' · '+resolutionLabel+'</div>';
  const stage=document.querySelector("#player-stage");
+ stage.dataset.resolution=screen.outputResolution||"auto";
  let index=0,objectUrl=null,advanceTimer=null;
  async function showNext(){
   const item=queue[index];
