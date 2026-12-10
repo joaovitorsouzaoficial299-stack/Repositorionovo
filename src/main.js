@@ -180,8 +180,11 @@ function bindPage(){
  document.querySelectorAll("[data-action]").forEach(el=>el.addEventListener("click",()=>handleAction(el.dataset.action,el.dataset.id)));
  const search=document.querySelector("#global-search"); search?.addEventListener("input",()=>globalFilter(search.value));
  document.querySelector("#client-filter")?.addEventListener("input",e=>filterRows(e.target.value));
+ document.querySelector("#client-status-filter")?.addEventListener("change",e=>document.querySelectorAll("tbody tr").forEach(row=>row.style.display=(!e.target.value||row.dataset.status===e.target.value)?"":"none"));
+ document.querySelector("#screen-status-filter")?.addEventListener("change",e=>document.querySelectorAll(".screen-card").forEach(card=>card.style.display=(!e.target.value||card.dataset.status===e.target.value)?"":"none"));
+ document.querySelectorAll("[data-media-filter]").forEach(el=>el.addEventListener("click",()=>{document.querySelectorAll("[data-media-filter]").forEach(b=>b.classList.remove("active"));el.classList.add("active");document.querySelectorAll(".media-card").forEach(card=>card.style.display=(el.dataset.mediaFilter==="all"||card.dataset.type===el.dataset.mediaFilter)?"":"none");}));
  document.querySelector("#screen-filter")?.addEventListener("input",e=>filterCards(e.target.value));
- document.querySelector("#media-filter")?.addEventListener("input",e=>filterCards(e.target.value));
+ document.querySelector("#media-filter")?.addEventListener("input",e=>document.querySelectorAll(".media-card").forEach(card=>card.style.display=card.innerText.toLowerCase().includes(e.target.value.toLowerCase())?"":"none"));
 }
 function filterRows(value){document.querySelectorAll("tbody tr").forEach(row=>row.style.display=row.innerText.toLowerCase().includes(value.toLowerCase())?"":"none");}
 function filterCards(value){document.querySelectorAll(".screen-card,.media-card").forEach(card=>card.style.display=card.innerText.toLowerCase().includes(value.toLowerCase())?"":"none");}
@@ -201,8 +204,11 @@ function handleAction(action,id){
  if(action==="playlist-delete"){playlists=playlists.filter(p=>p.id!==id);persist();render();toast("Playlist removida.");return;}
  if(action==="schedule-delete"){schedules=schedules.filter(s=>s.id!==id);persist();render();toast("Programação removida.");return;}
  if(action==="toggle-status"){screens=screens.map(s=>s.id===id?{...s,status:s.status==="online"?"offline":"online",lastSeen:"Agora"}:s);persist();screenDetail(id);toast("Status de demonstração atualizado.");return;}
- if(action==="export"){toast("Relatório demonstrativo preparado.");return;}
- if(action==="notifications"||action==="help"||action==="settings"){toast("Esta área será implementada na próxima etapa.","info");return;}
+ if(action==="refresh-screens"){render();toast("Lista atualizada.");return;}
+ if(action==="settings"){showModal("Configurações",'<div class="detail-note">Modo de demonstração: cadastros e arquivos ficam armazenados apenas neste navegador. A sincronização com outras TVs depende da integração com o servidor.</div><button type="button" class="btn btn-secondary" data-action="reset-demo">Limpar todos os dados locais</button>',"Fechar");return;}
+ if(action==="reset-demo"){["indoor-clients","indoor-screens","indoor-media","indoor-playlists","indoor-schedules"].forEach(key=>localStorage.removeItem(key));clients=[];screens=[];media=[];playlists=[];schedules=[];persist();document.querySelector("#modal-root").innerHTML="";render();toast("Painel zerado.");return;}
+ if(action==="notifications"){showModal("Notificações",'<div class="empty-state compact"><strong>Nenhuma notificação</strong><p>Os alertas aparecerão aqui quando estiverem disponíveis.</p></div>',"Entendi");return;}
+ if(action==="help"){showModal("Primeiros passos",'<ol><li>Cadastre um cliente.</li><li>Adicione uma tela e abra o player.</li><li>Envie vídeos ou imagens.</li><li>Crie uma playlist e programe a exibição.</li></ol><p>Esta versão salva os dados localmente neste navegador.</p>',"Entendi");return;}
  if(action==="open-menu"){document.querySelector("#sidebar").classList.add("open");return;}
  if(action==="close-menu"){document.querySelector("#sidebar").classList.remove("open");return;}
 }
