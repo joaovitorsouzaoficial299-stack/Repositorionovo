@@ -216,7 +216,7 @@ function handleAction(action,id){
  if(action==="add-playlist")return addPlaylistModal();
  if(action==="playlist-edit")return addPlaylistModal(playlists.find(p=>p.id===id));
  if(action==="add-schedule"){if(!screens.length||!playlists.length){toast("Adicione uma tela e crie uma playlist antes.","info");return;}return addScheduleModal();}
- if(action==="screen-detail")return screenDetail(id);
+ if(action==="screen-detail")return screenDetail(id);\n if(action==="terminal-pair")return terminalPair(id);\n if(action==="copy-pairing"){const s=screens.find(x=>x.id===id);if(s)navigator.clipboard?.writeText(location.origin+"/player.html?screen="+s.id).then(()=>toast("Link copiado.")).catch(()=>toast("Não foi possível copiar.","info"));return;}
  if(action==="client-detail")return clientDetail(id);
  if(action==="modal-submit")return submitModal();
  if(action==="close-modal"){document.querySelector("#modal-root").innerHTML="";if(activePreviewUrl){URL.revokeObjectURL(activePreviewUrl);activePreviewUrl=null;}return;}
