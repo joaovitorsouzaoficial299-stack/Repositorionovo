@@ -147,7 +147,7 @@ function showModal(title, body, saveLabel="Salvar") {
   const hasForm = /<form[^>]*id="modal-form"/.test(body);
   root.innerHTML = `
     <div class="modal-backdrop" data-action="close-modal">
-      <section class="modal" role="dialog" aria-modal="true" aria-labelledby="modal-title" onclick="event.stopPropagation()">
+      <section class="modal" role="dialog" aria-modal="true" aria-labelledby="modal-title">
         <header><div><div class="eyebrow">INDOOR • CONFIGURAÇÃO</div><h2 id="modal-title">${title}</h2></div><button class="row-more" type="button" aria-label="Fechar" data-action="close-modal">${icon("x",18)}</button></header>
         <div class="modal-body">${body}</div>
         <footer><button class="btn btn-secondary" type="button" data-action="close-modal">${hasForm ? "Cancelar" : (saveLabel || "Fechar")}</button>${hasForm ? `<button class="btn btn-primary" type="button" data-action="modal-submit">${saveLabel}</button>` : ""}</footer>
@@ -158,6 +158,7 @@ function showModal(title, body, saveLabel="Salvar") {
 document.addEventListener("click", (event) => {
   const target = event.target.closest("[data-action]");
   if (!target) return;
+  if (event.target.closest(".modal") && target.classList.contains("modal-backdrop")) return;
   if (target.tagName === "A" && target.getAttribute("href")) return;
   event.preventDefault();
   event.stopPropagation();
