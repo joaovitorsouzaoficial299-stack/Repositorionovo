@@ -121,7 +121,7 @@ function addClientModal() {
  showModal("Adicionar cliente",`<form id="modal-form">${field("Nome do estabelecimento","name","Ex.: Barbearia Central")}${field("Nome do responsável","contact","Ex.: Marcos Oliveira")}${field("E-mail","email","contato@empresa.com","email")}${field("Telefone / WhatsApp","phone","(34) 99999-9999","tel")}${field("Endereço","address","Rua, número")}${field("Bairro","district","Bairro")}${field("Cidade","city","Uberlândia")}${field("Estado","state","MG")}${field("CEP","postalCode","00000-000")}</form>`);
 }
 function addScreenModal() {
- showModal("Adicionar nova tela",`<form id="modal-form">${field("Nome da tela","name","Ex.: Recepção principal")}${selectField("Cliente","clientId",clients.map(c=>[c.id,c.name]))}${field("Local de instalação","location","Ex.: Recepção / Caixa")}${selectField("Sistema da TV","platform",[["Android TV","Android TV / Google TV"],["Samsung Tizen","Samsung Tizen"],["LG webOS","LG webOS"],["Outro","Outro / Player HDMI"]])}${field("Código do dispositivo","code","Será gerado automaticamente")}</form>`);
+ showModal("Adicionar nova tela",`<form id="modal-form">${field("Nome da tela","name","Ex.: Recepção principal")}${selectField("Cliente","clientId",clients.map(c=>[c.id,c.name]))}${field("Local de instalação","location","Ex.: Recepção / Caixa")}${selectField("Sistema da TV","platform",[["Android TV","Android TV / Google TV"],["Samsung Tizen","Samsung Tizen"],["LG webOS","LG webOS"],["Outro","Outro / Player HDMI"]])}<div class="detail-note">Um código exclusivo de pareamento será gerado ao cadastrar a tela.</div></form>`);
 }
 function addPlaylistModal(existing) {
  const p=existing||null;
@@ -129,11 +129,11 @@ function addPlaylistModal(existing) {
  showModal(p?"Editar playlist":"Nova playlist",`<form id="modal-form" data-id="${p?.id||""}">${field("Nome da playlist","name","Ex.: Ofertas da semana","text",p?.name||"")}${field("Descrição","description","Opcional","text",p?.description||"")}<div class="form-field"><span>Selecione as mídias</span><div class="check-media-list">${checks||'<p class="muted-cell">Adicione arquivos à biblioteca primeiro.</p>'}</div></div></form>`,p?"Salvar alterações":"Criar playlist");
 }
 function addScheduleModal() {
- showModal("Nova programação",`<form id="modal-form">${selectField("Tela","screenId",screens.map(s=>[s.id,s.name+" — "+clientName(s.clientId)]))}${selectField("Playlist","playlistId",playlists.map(p=>[p.id,p.name]))}<div class="form-row">${field("Início","start","08:00","time")}${field("Término","end","22:00","time")}</div><div class="form-field"><span>Dias da semana</span><div class="day-pills">${["D","S","T","Q","Q","S","S"].map((d,i)=>`<label><input type="checkbox" name="days" value="${i}" checked><b>${d}</b></label>`).join("")}</div></div></form>`);
+ showModal("Nova programação",`<form id="modal-form">${selectField("Tela","screenId",screens.map(s=>[s.id,s.name+" — "+clientName(s.clientId)]))}${selectField("Playlist","playlistId",playlists.map(p=>[p.id,p.name]))}<div class="form-row">${field("Início","start","08:00","time")}${field("Término","end","22:00","time")}</div><div class="form-row">${field("Válida a partir de","startsOn","","date")}${field("Válida até","endsOn","","date")}</div><div class="form-field"><span>Dias da semana</span><div class="day-pills">${["D","S","T","Q","Q","S","S"].map((d,i)=>`<label><input type="checkbox" name="days" value="${i}" checked><b>${d}</b></label>`).join("")}</div></div></form>`);
 }
 function screenDetail(id) {
  const s=screens.find(x=>x.id===id); if(!s)return;
- showModal("Configurar tela",`<form id="modal-form" data-id="${id}"><div class="detail-status">${statusTag(s.status)} <span>ID: ${s.id}</span></div>${field("Nome da tela","name","", "text",s.name)}${selectField("Cliente","clientId",clients.map(c=>[c.id,c.name]))}${field("Local de instalação","location","", "text",s.location)}${selectField("Playlist vinculada","playlistId",[["","Nenhuma playlist"],...playlists.map(p=>[p.id,p.name])])}<div class="detail-note"><b>Monitoramento</b><br>Status: ${!s.lastSeenAt && s.lastSeen==="Nunca conectado"?"Sem comunicação":s.status==="online"?"Online":"Offline"}<br>Última comunicação: ${s.lastSeen||"Nunca conectado"}<br>Conteúdo atual: ${media.find(m=>m.id===s.currentMediaId)?.name||"Não informado"}${s.lastError?"<br>Último erro: "+s.lastError:""}</div><label class="switch-field"><span><b>Inicialização automática</b><small>Retomar o player quando a TV ligar (depende do sistema da TV).</small></span><input type="checkbox" name="autoStart" ${s.autoStart?"checked":""}/><i></i></label><div class="detail-actions"><a class="btn btn-secondary btn-small" target="_blank" href="https://midia-indoor-five.vercel.app/player.html?screen=${s.id}">${icon("external-link",14)} Abrir player</a></div></form>`);
+ showModal("Configurar tela",`<form id="modal-form" data-id="${id}"><div class="detail-status">${screenStatusTag(s)} <span>ID: ${s.id} · Código: <b class="device-code">${s.deviceCode||"Não gerado"}</b></span></div>${field("Nome da tela","name","", "text",s.name)}${selectField("Cliente","clientId",clients.map(c=>[c.id,c.name]))}${field("Local de instalação","location","", "text",s.location)}${selectField("Playlist vinculada","playlistId",[["","Nenhuma playlist"],...playlists.map(p=>[p.id,p.name])])}<div class="detail-note"><b>Monitoramento</b><br>Status: ${!s.lastSeenAt && s.lastSeen==="Nunca conectado"?"Sem comunicação":s.status==="online"?"Online":"Offline"}<br>Última comunicação: ${s.lastSeen||"Nunca conectado"}<br>Conteúdo atual: ${media.find(m=>m.id===s.currentMediaId)?.name||"Não informado"}${s.lastError?"<br>Último erro: "+s.lastError:""}</div><label class="switch-field"><span><b>Inicialização automática</b><small>Retomar o player quando a TV ligar (depende do sistema da TV).</small></span><input type="checkbox" name="autoStart" ${s.autoStart?"checked":""}/><i></i></label><div class="detail-actions"><a class="btn btn-secondary btn-small" target="_blank" href="https://midia-indoor-five.vercel.app/player.html?screen=${s.id}">${icon("external-link",14)} Abrir player</a></div></form>`);
 }
 function clientDetail(id) {
  const c=clients.find(x=>x.id===id); if(!c)return;
@@ -193,7 +193,7 @@ function submitModal(){
   toast("Cliente cadastrado com sucesso!");
  }else if(modal.title==="Adicionar nova tela"){
   if(!data.get("name"))return toast("Informe o nome da tela.","info");
-  screens.push({id:"screen-"+crypto.randomUUID().slice(0,8),name:data.get("name"),clientId:data.get("clientId"),location:data.get("location"),platform:data.get("platform"),status:"offline",lastSeen:"Nunca conectado",playlistId:"",autoStart:true});
+  screens.push({id:"screen-"+crypto.randomUUID().slice(0,8),deviceCode:"IND-"+crypto.randomUUID().slice(0,6).toUpperCase(),name:data.get("name"),clientId:data.get("clientId"),location:data.get("location"),platform:data.get("platform"),status:"offline",lastSeen:"Nunca conectado",lastSeenAt:null,currentMediaId:null,lastError:null,playlistId:"",autoStart:true});
   toast("Tela cadastrada. Código de pareamento será gerado na próxima etapa.");
  }else if(modal.title==="Nova playlist"||modal.title==="Editar playlist"){
   const items=data.getAll("items");
@@ -209,7 +209,7 @@ function submitModal(){
   toast("Cliente atualizado.");
  }else if(modal.title==="Nova programação"){
   const days=data.getAll("days").map(Number);
-  schedules.push({id:"schedule-"+crypto.randomUUID().slice(0,8),screenId:data.get("screenId"),playlistId:data.get("playlistId"),start:data.get("start")||"08:00",end:data.get("end")||"22:00",days:days.length?days:[0,1,2,3,4,5,6],enabled:true});
+  schedules.push({id:"schedule-"+crypto.randomUUID().slice(0,8),screenId:data.get("screenId"),playlistId:data.get("playlistId"),start:data.get("start")||"08:00",end:data.get("end")||"22:00",startsOn:data.get("startsOn")||null,endsOn:data.get("endsOn")||null,days:days.length?days:[0,1,2,3,4,5,6],enabled:true});
   toast("Programação salva na demonstração local.");
  }
  persist();document.querySelector("#modal-root").innerHTML="";render();
