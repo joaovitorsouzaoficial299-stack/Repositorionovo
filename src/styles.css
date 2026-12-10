@@ -6,6 +6,9 @@
 @media(max-width:520px){.stats-grid{gap:8px}.stat-card{padding:13px;min-height:118px}.stat-value{font-size:23px}.stat-top{font-size:9px}.stat-foot{font-size:8px}.screen-grid,.playlist-grid{grid-template-columns:1fr}.screen-preview{height:175px}.media-grid{grid-template-columns:1fr 1fr;gap:8px}.media-thumb{height:100px}.media-info{padding:8px;display:grid}.media-info strong{max-width:125px}.filter-row,.media-toolbar{flex-wrap:wrap}.table-search{width:100%;flex:1}.page-heading h1{font-size:23px}.panel{padding:14px}.chart-bottom{flex-wrap:wrap}.chart-note{display:none}.schedule-row{gap:7px}.schedule-state{display:none}.footer{font-size:7px}.footer span:last-child{display:none}.modal-body{padding:15px}.modal>header,.modal>footer{padding-left:15px;padding-right:15px}}
 
 /* Clean start / empty states */
+.screen-error{color:#ef9a83!important}
+.detail-note b{color:#e6edf6}
+.device-code{font-family:monospace;color:#b4e65b}
 .empty-state{min-height:280px;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:34px 22px;gap:10px}
 .empty-state.compact{min-height:190px;padding:24px 18px}
 .empty-icon{width:48px;height:48px;border-radius:14px;background:#202b22;color:#b4e65b;display:grid;place-items:center;margin-bottom:4px}
