@@ -33,6 +33,10 @@ const seedSchedules = [
   {id:"schedule-02",screenId:"screen-03",playlistId:"playlist-02",start:"09:00",end:"18:00",days:[1,2,3,4,5,6],enabled:true},
   {id:"schedule-03",screenId:"screen-05",playlistId:"playlist-03",start:"08:00",end:"20:00",days:[1,2,3,4,5],enabled:true}
 ];
+if (!localStorage.getItem("indoor-clean-start-v2")) {
+  ["indoor-clients","indoor-screens","indoor-media","indoor-playlists","indoor-schedules"].forEach(key=>localStorage.removeItem(key));
+  localStorage.setItem("indoor-clean-start-v2","1");
+}
 function load(key, fallback) {
   try { return JSON.parse(localStorage.getItem(key)) ?? fallback; } catch { return fallback; }
 }
