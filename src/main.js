@@ -139,6 +139,30 @@ function clientDetail(id) {
  const c=clients.find(x=>x.id===id); if(!c)return;
  showModal("Detalhes do cliente",`<form id="modal-form" data-id="${id}">${field("Nome do estabelecimento","name","", "text",c.name)}${field("Responsável","contact","", "text",c.contact||"")}${field("E-mail","email","", "email",c.email||"")}${field("Endereço","address","", "text",c.address||"")}${field("Bairro","district","", "text",c.district||"")}${field("Cidade","city","", "text",c.city||"")}${field("Estado","state","", "text",c.state||"")}${field("CEP","postalCode","", "text",c.postalCode||"")}${selectField("Status","status",[["active","Ativo"],["paused","Pausado"]])}<div class="detail-note">Este cliente possui ${screens.filter(s=>s.clientId===id).length} telas cadastradas.</div></form>`);
 }
+// Modal centralizado: os botões de ação são tratados por delegação global.
+function showModal(title, body, saveLabel="Salvar") {
+  modal = { title };
+  const root = document.querySelector("#modal-root");
+  if (!root) return;
+  const hasForm = /<form[^>]*id="modal-form"/.test(body);
+  root.innerHTML = `
+    <div class="modal-backdrop" data-action="close-modal">
+      <section class="modal" role="dialog" aria-modal="true" aria-labelledby="modal-title" onclick="event.stopPropagation()">
+        <header><div><div class="eyebrow">INDOOR • CONFIGURAÇÃO</div><h2 id="modal-title">${title}</h2></div><button class="row-more" type="button" aria-label="Fechar" data-action="close-modal">${icon("x",18)}</button></header>
+        <div class="modal-body">${body}</div>
+        <footer><button class="btn btn-secondary" type="button" data-action="close-modal">${hasForm ? "Cancelar" : (saveLabel || "Fechar")}</button>${hasForm ? `<button class="btn btn-primary" type="button" data-action="modal-submit">${saveLabel}</button>` : ""}</footer>
+      </section>
+    </div>`;
+  refreshIcons();
+}
+document.addEventListener("click", (event) => {
+  const target = event.target.closest("[data-action]");
+  if (!target) return;
+  if (target.tagName === "A" && target.getAttribute("href")) return;
+  event.preventDefault();
+  event.stopPropagation();
+  handleAction(target.dataset.action, target.dataset.id);
+});
 function refreshIcons(){createIcons({icons});}
 function toast(message,type="success") {
  const root=document.querySelector("#toast-root");
